@@ -43,9 +43,21 @@ Offer cards are product variants (price, compare-at, availability, auto "You sav
 has them; add to cart posts to `/cart/add.js`, refreshes the cart drawer via the Sections API, quantity change/remove via
 `/cart/change.js`; the delivery range is computed in the browser; the countdown only renders when a real end time is set.
 
-## Known limitations of the store copy
-- Shopify blocked bulk deletion of Horizon's files (`too_many_deletes`), so the store theme still contains Horizon's unused
-  sections/snippets/assets/locales underneath the Nurtured Bloom files. They are inert but appear in the editor's "Add section"
-  list. For a perfectly clean theme, zip this repository's root and upload it (Online Store → Themes → Add theme → Upload zip).
-- Not yet visually verified: automated screenshots were rate-limited at the time of writing. No claim is made that the render
-  matches the reference until that comparison has been run.
+## Verification actually performed
+- Shopify's validator accepted every file with zero push errors (after fixing: a `for` loop containing a filter, schema names
+  over 25 characters, header settings over 50 characters).
+- Rendered the real product page in the store theme at 1440px and 390px. Section order matches the reference; layout stacks
+  correctly on mobile with no horizontal overflow; empty claims stay hidden.
+- **Not done:** a side-by-side pixel comparison against the reference, hover/animation timing checks, and interactive testing of
+  add-to-cart / cart drawer (the product currently renders as unavailable, see below).
+
+## Store findings
+- The product renders **Unavailable / SOLD OUT** in this theme *and in the stock Horizon theme*. Admin shows 1,000 in stock
+  at a location named "teemdrop", with the product published to Online Store, so the storefront is not treating that stock as
+  sellable. Fix in Admin (inventory location / channel availability), not in the theme.
+- The product has one variant (`BA8444`, $42.50). The Buy 1 / Buy 2 + 1 Free / Buy 3 + 2 Free offer cards read real variants, so
+  create those variants (with compare-at prices for the auto "You save X%" text) to see the bundle ladder.
+- The product is assigned the template suffix `usman-grass-revive-regrow`; the PDP is written to that template as well as `product.json`.
+- Shopify blocked bulk deletion (`too_many_deletes`), so the store theme still contains Horizon's unused sections, snippets,
+  assets and locales beneath the Nurtured Bloom files. They are inert but appear in the editor's "Add section" list. For a
+  perfectly clean theme, zip this repository's root (excluding `docs/`) and upload it under Online Store → Themes → Add theme.
