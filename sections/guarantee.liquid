@@ -1,0 +1,32 @@
+<section class="nb-guar" style="--sec-pt:{{ section.settings.pad_top }}px;--sec-pb:{{ section.settings.pad_bottom }}px;{% if section.settings.bg != blank %}--guar-bg:{{ section.settings.bg }};{% endif %}">
+  <svg class="nb-guar__wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C240 -6 480 -6 720 24s480 30 720 -6V0H0z" fill="var(--page-bg, var(--ivory))"/></svg>
+  <div class="nb-guar__inner">
+    <div class="nb-guar__seal">
+      {%- if section.settings.seal != blank -%}
+        {{ section.settings.seal | image_url: width: 240 | image_tag: widths: '120, 240', alt: '', loading: 'lazy' }}
+      {%- else -%}
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="seal-{{ section.id }}" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-width="1.5"/><text font-size="11" letter-spacing="2.2" fill="currentColor" font-weight="700"><textPath href="#seal-{{ section.id }}">{{ section.settings.seal_text | default: 'GUARANTEED' }} ★ {{ section.settings.seal_text | default: 'GUARANTEED' }} ★</textPath></text></svg>
+      {%- endif -%}
+    </div>
+    <h2 class="nb-guar__heading">{{ section.settings.heading }}</h2>
+    {% render 'slot', value: section.settings.text, hint: 'Guarantee support line · reference: "Enjoy 60 nights of … with less than 0.3% asking for refunds" - only verified figures', tag: 'p', class: 'nb-guar__text' %}
+    <div class="nb-guar__art">{% render 'img', image: section.settings.illustration, ratio: '600/300', sizes: '(min-width: 990px) 600px, 90vw', widths: '600, 900, 1200', class: 'nb-guar__img' %}</div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Guarantee banner",
+  "settings": [
+    { "type": "range", "id": "pad_top", "label": "Top padding (px)", "min": 0, "max": 200, "step": 2, "default": 96 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding (px)", "min": 0, "max": 200, "step": 2, "default": 0 },
+    { "type": "image_picker", "id": "seal", "label": "Seal image (blank = built-in text seal)" },
+    { "type": "text", "id": "seal_text", "label": "Built-in seal text", "default": "90 DAY GUARANTEE" },
+    { "type": "text", "id": "heading", "label": "Heading (script)", "default": "Our 90-day guarantee", "info": "Reference: a benefit-led promise ending in the refund guarantee. Edit to match your exact policy wording." },
+    { "type": "textarea", "id": "text", "label": "Supporting line" },
+    { "type": "image_picker", "id": "illustration", "label": "Illustration (aligned to bottom)" },
+    { "type": "color", "id": "bg", "label": "Background override" }
+  ],
+  "presets": [{ "name": "Guarantee banner" }]
+}
+{% endschema %}

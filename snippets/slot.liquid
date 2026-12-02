@@ -1,0 +1,11 @@
+{%- comment -%}
+  Copy slot. Prints the merchant-supplied value. When empty it prints nothing on the live
+  storefront, and a dashed hint (describing the reference copy's job and length) in the theme editor only.
+  Params: value, hint, tag (default span), class
+{%- endcomment -%}
+{%- assign slot_tag = tag | default: 'span' -%}
+{%- if value != blank -%}
+  <{{ slot_tag }} class="{{ class }}">{{ value }}</{{ slot_tag }}>
+{%- elsif request.design_mode -%}
+  <{{ slot_tag }} class="{{ class }} nb-hint">[{{ hint }}]</{{ slot_tag }}>
+{%- endif -%}

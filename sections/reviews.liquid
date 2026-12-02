@@ -1,0 +1,82 @@
+<section class="nb-reviews" data-reviews data-initial="{{ section.settings.initial_count }}" data-step="{{ section.settings.step_count }}" style="--sec-pt:{{ section.settings.pad_top }}px;--sec-pb:{{ section.settings.pad_bottom }}px;">
+  <div class="nb-reviews__inner">
+    <div class="nb-reviews__bar">
+      <div class="nb-reviews__summary">
+        {% render 'stars', rating: section.settings.summary_stars, class: 'nb-stars--lg' %}
+        {%- if section.settings.summary_text != blank -%}<span>{{ section.settings.summary_text }}</span>{%- endif -%}
+      </div>
+      <div class="nb-reviews__actions">
+        {%- if section.settings.write_label != blank and section.settings.write_link != blank -%}
+          <a class="nb-reviews__write" href="{{ section.settings.write_link }}">{{ section.settings.write_label }}</a>
+        {%- endif -%}
+        {%- if section.blocks.size > 1 -%}<button type="button" class="nb-reviews__sort" data-reviews-sort aria-label="Reverse review order">{% render 'icon', name: 'filter', size: 18 %}</button>{%- endif -%}
+      </div>
+    </div>
+
+    <div class="nb-reviews__list" data-reviews-list>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'review' -%}
+          <article class="nb-review" data-review {{ block.shopify_attributes }}>
+            <div class="nb-review__main">
+              <div class="nb-review__head">
+                <strong>{{ block.settings.name }}</strong>
+                {%- if block.settings.verified -%}<span class="nb-review__verified">{% render 'icon', name: 'check-circle', size: 12 %} {{ section.settings.verified_label }}</span>{%- endif -%}
+              </div>
+              {%- if block.settings.date != blank -%}<time class="nb-review__date">{{ block.settings.date }}</time>{%- endif -%}
+              {% render 'stars', rating: block.settings.rating %}
+              <div class="nb-review__body">{{ block.settings.body | newline_to_br }}</div>
+              {%- if block.settings.item_type != blank -%}
+                <p class="nb-review__item"><span>{{ section.settings.item_label }}</span>{{ block.settings.item_type }}</p>
+              {%- endif -%}
+            </div>
+            <div class="nb-review__photo">{% render 'img', image: block.settings.image, ratio: '7/9', sizes: '160px', widths: '160, 320' %}</div>
+          </article>
+        {%- elsif block.type == '@app' -%}
+          <div class="nb-reviews__app">{% render block %}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.more_label != blank -%}
+      <div class="nb-center"><button type="button" class="nb-reviews__more" data-reviews-more hidden>{{ section.settings.more_label }}</button></div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Reviews",
+  "settings": [
+    { "type": "range", "id": "pad_top", "label": "Top padding (px)", "min": 0, "max": 160, "step": 2, "default": 24 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding (px)", "min": 0, "max": 200, "step": 2, "default": 120 },
+    { "type": "header", "content": "Summary bar (real review data only)" },
+    { "type": "range", "id": "summary_stars", "label": "Stars", "min": 0, "max": 5, "step": 1, "default": 0 },
+    { "type": "text", "id": "summary_text", "label": "Summary text", "info": "Reference: '7,485 Reviews'." },
+    { "type": "text", "id": "write_label", "label": "Write-a-review label", "default": "Write a review" },
+    { "type": "url", "id": "write_link", "label": "Write-a-review link", "info": "Button hidden until a link is set." },
+    { "type": "header", "content": "Review cards" },
+    { "type": "text", "id": "verified_label", "label": "Verified badge label", "default": "Verified" },
+    { "type": "text", "id": "item_label", "label": "Item type label", "default": "Item type:" },
+    { "type": "range", "id": "initial_count", "label": "Reviews shown initially", "min": 3, "max": 30, "step": 1, "default": 10 },
+    { "type": "range", "id": "step_count", "label": "Reviews added per click", "min": 3, "max": 30, "step": 1, "default": 10 },
+    { "type": "text", "id": "more_label", "label": "Show-more label", "default": "Show more reviews" }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Customer name (real customers only)" },
+        { "type": "checkbox", "id": "verified", "label": "Verified purchase", "default": false, "info": "Tick only if verified." },
+        { "type": "text", "id": "date", "label": "Date" },
+        { "type": "range", "id": "rating", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "body", "label": "Review text" },
+        { "type": "text", "id": "item_type", "label": "Item type", "info": "Reference: the bundle bought, e.g. 'Buy 2 + 1 Free'." },
+        { "type": "image_picker", "id": "image", "label": "Customer photo" }
+      ]
+    },
+    { "type": "@app" }
+  ],
+  "presets": [{ "name": "Reviews" }]
+}
+{% endschema %}

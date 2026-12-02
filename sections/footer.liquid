@@ -1,0 +1,106 @@
+<footer class="nb-footer" style="{% if section.settings.bg != blank %}--footer-bg:{{ section.settings.bg }};{% endif %}">
+  <div class="nb-footer__inner">
+
+    <div class="nb-footer__top">
+      <div class="nb-footer__logo">
+        {%- if section.settings.logo != blank -%}
+          {{ section.settings.logo | image_url: width: 400 | image_tag: widths: '120, 200, 400', alt: shop.name, loading: 'lazy' }}
+        {%- else -%}
+          <span class="nb-footer__logo-text">{{ shop.name }}</span>
+        {%- endif -%}
+      </div>
+
+      <div class="nb-footer__signup" id="nb-newsletter">
+        {%- if section.settings.signup_point_1 != blank or section.settings.signup_point_2 != blank -%}
+        <ul class="nb-footer__points">
+          {%- if section.settings.signup_point_1 != blank -%}<li>{% render 'icon', name: 'check-circle', size: 16 %}{{ section.settings.signup_point_1 }}</li>{%- endif -%}
+          {%- if section.settings.signup_point_2 != blank -%}<li>{% render 'icon', name: 'check-circle', size: 16 %}{{ section.settings.signup_point_2 }}</li>{%- endif -%}
+        </ul>
+        {%- endif -%}
+        {%- form 'customer', id: 'footer-newsletter', class: 'nb-footer__form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <label class="visually-hidden" for="footer-email">Email</label>
+          <input id="footer-email" type="email" name="contact[email]" placeholder="{{ section.settings.email_placeholder }}" required autocomplete="email" value="{{ form.email }}">
+          <button type="submit">{{ section.settings.signup_button }}</button>
+          {%- if form.posted_successfully? -%}<p class="nb-footer__msg">Thanks for subscribing.</p>{%- endif -%}
+          {%- if form.errors -%}<p class="nb-footer__msg">{{ form.errors | default_errors }}</p>{%- endif -%}
+        {%- endform -%}
+
+        <div class="nb-footer__social">
+          {%- if settings.social_instagram != blank -%}<a href="{{ settings.social_instagram }}" aria-label="Instagram" rel="noopener" target="_blank">{% render 'icon', name: 'instagram', size: 20 %}</a>{%- endif -%}
+          {%- if settings.social_facebook != blank -%}<a href="{{ settings.social_facebook }}" aria-label="Facebook" rel="noopener" target="_blank">{% render 'icon', name: 'facebook', size: 20 %}</a>{%- endif -%}
+          {%- if settings.social_pinterest != blank -%}<a href="{{ settings.social_pinterest }}" aria-label="Pinterest" rel="noopener" target="_blank">{% render 'icon', name: 'pinterest', size: 20 %}</a>{%- endif -%}
+        </div>
+      </div>
+
+      <nav class="nb-footer__info">
+        {%- if section.settings.info_menu != blank and section.settings.info_heading != blank -%}<h3>{{ section.settings.info_heading }}</h3>{%- endif -%}
+        {%- for link in linklists[section.settings.info_menu].links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- endfor -%}
+      </nav>
+    </div>
+
+    <div class="nb-footer__cols">
+      <nav class="nb-footer__col">
+        {%- if section.settings.shop_heading != blank and linklists[section.settings.shop_menu].links.size > 0 -%}<h3>{{ section.settings.shop_heading }}</h3>{%- endif -%}
+        {%- for link in linklists[section.settings.shop_menu].links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- endfor -%}
+      </nav>
+      <nav class="nb-footer__col">
+        {%- if section.settings.help_heading != blank and linklists[section.settings.help_menu].links.size > 0 -%}<h3>{{ section.settings.help_heading }}</h3>{%- endif -%}
+        {%- for link in linklists[section.settings.help_menu].links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- endfor -%}
+      </nav>
+      <div class="nb-footer__col">
+        {%- if section.settings.mission_heading != blank and section.settings.mission_text != blank -%}<h3>{{ section.settings.mission_heading }}</h3>{%- endif -%}
+        {% render 'slot', value: section.settings.mission_text, hint: 'Brand mission · reference: one sentence, ~28 words, "empower…natural…confidence" tone', tag: 'p' %}
+      </div>
+    </div>
+
+    <div class="nb-footer__bottom">
+      <p class="nb-footer__copy">&copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url }}. {{ powered_by_link }}</p>
+
+      {%- if localization.available_countries.size > 1 -%}
+        {%- form 'localization', id: 'footer-localization', class: 'nb-footer__country' -%}
+          <label class="visually-hidden" for="footer-country">Country/region</label>
+          <select id="footer-country" name="country_code" onchange="this.form.submit()">
+            {%- for country in localization.available_countries -%}
+              <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>{{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})</option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
+      {%- else -%}
+        <div class="nb-footer__country"><span>{{ localization.country.name }} ({{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol }})</span></div>
+      {%- endif -%}
+
+      {%- if shop.enabled_payment_types.size > 0 -%}
+      <ul class="nb-footer__pay" role="list">
+        {%- for type in shop.enabled_payment_types -%}<li>{{ type | payment_type_svg_tag: class: 'nb-pay' }}</li>{%- endfor -%}
+      </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo (white circular badge in the reference)" },
+    { "type": "text", "id": "signup_point_1", "label": "Sign-up point 1", "info": "Reference: 'No spam ever'" },
+    { "type": "text", "id": "signup_point_2", "label": "Sign-up point 2", "info": "Reference: 'Best deals only'" },
+    { "type": "text", "id": "email_placeholder", "label": "Email placeholder", "default": "Your email" },
+    { "type": "text", "id": "signup_button", "label": "Sign-up button label", "default": "SIGN UP" },
+    { "type": "header", "content": "Info column (top right)" },
+    { "type": "text", "id": "info_heading", "label": "Heading", "default": "Info" },
+    { "type": "link_list", "id": "info_menu", "label": "Menu" },
+    { "type": "header", "content": "Shop column" },
+    { "type": "text", "id": "shop_heading", "label": "Heading", "default": "Shop" },
+    { "type": "link_list", "id": "shop_menu", "label": "Menu", "default": "main-menu" },
+    { "type": "header", "content": "Helpful links column" },
+    { "type": "text", "id": "help_heading", "label": "Heading", "default": "Helpful Links" },
+    { "type": "link_list", "id": "help_menu", "label": "Menu", "default": "footer" },
+    { "type": "header", "content": "Mission column" },
+    { "type": "text", "id": "mission_heading", "label": "Heading", "default": "Our Mission" },
+    { "type": "textarea", "id": "mission_text", "label": "Mission text" },
+    { "type": "color", "id": "bg", "label": "Background override" }
+  ]
+}
+{% endschema %}

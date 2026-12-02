@@ -1,0 +1,20 @@
+{%- comment -%}
+  Renders an image into a fixed-ratio container, or a blank editable placeholder.
+  Params: image, ratio (e.g. '1/1'), class, sizes, widths, alt, eager (true/false)
+{%- endcomment -%}
+{%- liquid
+  assign ratio = ratio | default: '1/1'
+  assign widths = widths | default: '360, 540, 720, 900, 1200, 1500'
+  assign sizes = sizes | default: '(min-width: 990px) 50vw, 100vw'
+  assign loading_mode = 'lazy'
+  if eager
+    assign loading_mode = 'eager'
+  endif
+-%}
+<div class="nb-media {{ class }}" style="aspect-ratio: {{ ratio }};">
+  {%- if image != blank -%}
+    {{ image | image_url: width: 1500 | image_tag: widths: widths, sizes: sizes, alt: alt, loading: loading_mode, class: 'nb-media__img' }}
+  {%- else -%}
+    <span class="nb-ph" aria-hidden="true"></span>
+  {%- endif -%}
+</div>

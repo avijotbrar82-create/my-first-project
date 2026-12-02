@@ -1,0 +1,48 @@
+<section class="nb-faq" id="faq" style="--sec-pt:{{ section.settings.pad_top }}px;--sec-pb:{{ section.settings.pad_bottom }}px;">
+  <div class="nb-faq__inner">
+    <h2 class="nb-faq__heading">
+      <span class="nb-faq__script">{{ section.settings.heading_script }}</span>
+      <span class="nb-faq__sub">{{ section.settings.heading_sub }}</span>
+    </h2>
+    <div class="nb-faq__list" data-accordions>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'item' -%}
+          {%- if block.settings.question != blank -%}
+          <div class="nb-faq__item" data-acc {{ block.shopify_attributes }}>
+            <button type="button" class="nb-faq__q" aria-expanded="false" aria-controls="faq-{{ block.id }}" data-acc-btn>
+              <span>{{ block.settings.question }}</span><span class="nb-faq__plus" aria-hidden="true"></span>
+            </button>
+            <div class="nb-acc__panel" id="faq-{{ block.id }}" role="region"><div class="nb-acc__inner rte">{{ block.settings.answer }}</div></div>
+          </div>
+          {%- elsif request.design_mode -%}
+          <div class="nb-faq__item" {{ block.shopify_attributes }}><div class="nb-faq__q nb-hint">[FAQ question - empty, hidden on storefront]</div></div>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "settings": [
+    { "type": "range", "id": "pad_top", "label": "Top padding (px)", "min": 0, "max": 160, "step": 2, "default": 40 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding (px)", "min": 0, "max": 200, "step": 2, "default": 80 },
+    { "type": "text", "id": "heading_script", "label": "Heading (script)", "default": "Any questions?" },
+    { "type": "text", "id": "heading_sub", "label": "Heading (regular)", "default": "Let us answer them" }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Question",
+      "limit": 20,
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "info": "Reference: 10 buyer-objection questions, 4-9 words each. Blank = hidden." },
+        { "type": "richtext", "id": "answer", "label": "Answer" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "FAQ" }]
+}
+{% endschema %}

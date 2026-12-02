@@ -1,0 +1,79 @@
+{
+  "sections": {
+    "main": {
+      "type": "product-main",
+      "blocks": {
+        "chip-1": { "type": "chip", "settings": { "icon": "sparkle", "text": "" } },
+        "chip-2": { "type": "chip", "settings": { "icon": "leaf", "text": "" } },
+        "chip-3": { "type": "chip", "settings": { "icon": "eye", "text": "" } },
+        "chip-4": { "type": "chip", "settings": { "icon": "clock", "text": "" } },
+        "offer-1": { "type": "offer", "settings": { "variant_position": 1 } },
+        "offer-2": { "type": "offer", "settings": { "variant_position": 2, "default_selected": true } },
+        "offer-3": { "type": "offer", "settings": { "variant_position": 3 } },
+        "trust-1": { "type": "trust_row", "settings": { "text": "90-Day Guarantee" } },
+        "acc-1": { "type": "accordion", "settings": { "title": "Why It Works" } },
+        "acc-2": { "type": "accordion", "settings": { "title": "" } },
+        "acc-3": { "type": "accordion", "settings": { "title": "Ingredients" } },
+        "acc-4": { "type": "accordion", "settings": { "title": "Customer Results" } },
+        "acc-5": { "type": "accordion", "settings": { "title": "Shipping & Delivery", "content": "<p>Delivery takes 3-5 days.</p>" } },
+        "vid-1": { "type": "video_card", "settings": {} },
+        "vid-2": { "type": "video_card", "settings": {} },
+        "vid-3": { "type": "video_card", "settings": {} },
+        "vid-4": { "type": "video_card", "settings": {} }
+      },
+      "block_order": ["chip-1","chip-2","chip-3","chip-4","offer-1","offer-2","offer-3","trust-1","acc-1","acc-2","acc-3","acc-4","acc-5","vid-1","vid-2","vid-3","vid-4"],
+      "settings": {}
+    },
+    "results": {
+      "type": "ugc-results",
+      "blocks": {
+        "c1": { "type": "result_card", "settings": {} }, "c2": { "type": "result_card", "settings": {} },
+        "c3": { "type": "result_card", "settings": {} }, "c4": { "type": "result_card", "settings": {} },
+        "c5": { "type": "result_card", "settings": {} }
+      },
+      "block_order": ["c1","c2","c3","c4","c5"],
+      "settings": {}
+    },
+    "timeline": {
+      "type": "timeline",
+      "blocks": {
+        "s1": { "type": "step", "settings": {} }, "s2": { "type": "step", "settings": {} },
+        "s3": { "type": "step", "settings": {} }, "s4": { "type": "step", "settings": {} }
+      },
+      "block_order": ["s1","s2","s3","s4"],
+      "settings": {}
+    },
+    "before-after": { "type": "before-after", "settings": {} },
+    "proof": {
+      "type": "proof-stats",
+      "blocks": {
+        "t1": { "type": "stat", "settings": {} }, "t2": { "type": "stat", "settings": {} }, "t3": { "type": "stat", "settings": {} }
+      },
+      "block_order": ["t1","t2","t3"],
+      "settings": {}
+    },
+    "ingredients": {
+      "type": "ingredients-benefits",
+      "blocks": {
+        "r1": { "type": "row", "settings": {} }, "r2": { "type": "row", "settings": {} },
+        "r3": { "type": "row", "settings": {} }, "r4": { "type": "row", "settings": {} }
+      },
+      "block_order": ["r1","r2","r3","r4"],
+      "settings": {}
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": { "type": "item", "settings": {} }, "q2": { "type": "item", "settings": {} }, "q3": { "type": "item", "settings": {} },
+        "q4": { "type": "item", "settings": {} }, "q5": { "type": "item", "settings": {} }, "q6": { "type": "item", "settings": {} },
+        "q7": { "type": "item", "settings": {} }, "q8": { "type": "item", "settings": {} }, "q9": { "type": "item", "settings": {} },
+        "q10": { "type": "item", "settings": {} }
+      },
+      "block_order": ["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10"],
+      "settings": {}
+    },
+    "reviews": { "type": "reviews", "settings": {} },
+    "guarantee": { "type": "guarantee", "settings": {} }
+  },
+  "order": ["main","results","timeline","before-after","proof","ingredients","faq","reviews","guarantee"]
+}

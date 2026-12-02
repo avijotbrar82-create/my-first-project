@@ -1,0 +1,61 @@
+<section class="nb-ugc" style="--sec-pt:{{ section.settings.pad_top }}px;--sec-pb:{{ section.settings.pad_bottom }}px;{% if section.settings.bg != blank %}--ugc-bg:{{ section.settings.bg }};{% endif %}">
+  <svg class="nb-ugc__wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28C180 -6 360 -6 540 22s360 42 540 14 270-30 360-14V60H0z" fill="var(--ugc-wave, var(--ivory))"/></svg>
+  <div class="nb-ugc__inner">
+    {% render 'slot', value: section.settings.heading, hint: 'Results headline · reference: "100,000+ life changing results" - big-number social-proof line, ~4 words, light weight. Only a number you can prove.', tag: 'h2', class: 'nb-h2 nb-ugc__heading' %}
+
+    <div class="nb-ugc__track" data-scroller>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'result_card' -%}
+          <article class="nb-ucard" {{ block.shopify_attributes }}>
+            {% render 'img', image: block.settings.image, ratio: '280/265', sizes: '(min-width: 990px) 20vw, 70vw', widths: '280, 420, 560, 840' %}
+            <div class="nb-ucard__body">
+              {%- if block.settings.name != blank -%}
+              <div class="nb-ucard__head">
+                <strong>{{ block.settings.name }}</strong>
+                {% render 'stars', rating: block.settings.rating %}
+              </div>
+              {%- endif -%}
+              {%- if block.settings.title != blank -%}<p class="nb-ucard__title">{{ block.settings.title }}</p>{%- endif -%}
+              {%- if block.settings.body != blank -%}
+                {%- assign full = block.settings.body | strip_html -%}
+                <p class="nb-ucard__text" data-readmore>
+                  {%- if full.size > 110 -%}
+                    <span data-short>{{ full | truncate: 110, '...' }}</span><span data-full hidden>{{ full }}</span>
+                    <a href="#" class="nb-link" data-readmore-btn>Read more</a>
+                  {%- else -%}{{ full }}{%- endif -%}
+                </p>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer results carousel",
+  "settings": [
+    { "type": "range", "id": "pad_top", "label": "Top padding (px)", "min": 0, "max": 160, "step": 2, "default": 72 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding (px)", "min": 0, "max": 160, "step": 2, "default": 56 },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "color", "id": "bg", "label": "Background tint override" }
+  ],
+  "blocks": [
+    {
+      "type": "result_card",
+      "name": "Result card",
+      "limit": 10,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo (reference: before/after split photo)" },
+        { "type": "text", "id": "name", "label": "Customer name (real customers only)" },
+        { "type": "range", "id": "rating", "label": "Stars", "min": 0, "max": 5, "step": 1, "default": 0 },
+        { "type": "text", "id": "title", "label": "Quote headline" },
+        { "type": "textarea", "id": "body", "label": "Testimonial text", "info": "Reference: truncated at ~110 characters with 'Read more'." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Customer results carousel" }]
+}
+{% endschema %}

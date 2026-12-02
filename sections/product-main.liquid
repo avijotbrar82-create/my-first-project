@@ -1,0 +1,481 @@
+{%- liquid
+  assign form_id = 'product-form-' | append: section.id
+
+  comment
+    Offer cards map to real product variants (reference: variants named "Buy 1", "Buy 2 + 1 Free", "Buy 3 + 2 Free").
+    Pre-selection order: ?variant= URL param > block marked "Selected by default" > first available offer.
+  endcomment
+  assign selected_variant = nil
+  if product.selected_variant
+    assign selected_variant = product.selected_variant
+  endif
+
+  assign default_block_id = ''
+  assign first_block_id = ''
+  assign offer_count = 0
+  for block in section.blocks
+    if block.type == 'offer'
+      assign vi = block.settings.variant_position | minus: 1
+      assign ov = product.variants[vi]
+      if ov
+        assign offer_count = offer_count | plus: 1
+        if first_block_id == ''
+          assign first_block_id = block.id
+          assign first_variant = ov
+        endif
+        if block.settings.default_selected and default_block_id == ''
+          assign default_block_id = block.id
+          assign default_variant = ov
+        endif
+      endif
+    endif
+  endfor
+
+  if selected_variant == nil
+    if default_block_id != ''
+      assign selected_variant = default_variant
+    elsif first_block_id != ''
+      assign selected_variant = first_variant
+    else
+      assign selected_variant = product.selected_or_first_available_variant
+    endif
+  endif
+
+  assign current = selected_variant
+  assign has_compare = false
+  if current.compare_at_price > current.price
+    assign has_compare = true
+  endif
+
+  assign has_plans = false
+  if product.selling_plan_groups.size > 0
+    assign has_plans = true
+  endif
+-%}
+
+<section class="nb-pdp" data-section-id="{{ section.id }}" data-product-section data-add-label="{{ section.settings.atc_label | default: 'ADD TO CART' | escape }}" data-sold-label="{{ 'product.sold_out' | t | escape }}" data-adding-label="{{ 'product.adding' | t | escape }}"
+  style="--pdp-pt:{{ section.settings.pad_top }}px;--pdp-pb:{{ section.settings.pad_bottom }}px;">
+  <div class="nb-pdp__grid">
+
+    {%- comment -%} ============ GALLERY ============ {%- endcomment -%}
+    <div class="nb-gallery" data-gallery>
+      <div class="nb-gallery__stage">
+        {%- if section.settings.badge_text != blank -%}
+          <span class="nb-gallery__badge">{{ section.settings.badge_text }}</span>
+        {%- elsif request.design_mode -%}
+          <span class="nb-gallery__badge nb-hint">[Badge · reference: 'BEST SELLER' + emoji]</span>
+        {%- endif -%}
+        <div class="nb-gallery__track" data-gallery-track tabindex="0" aria-label="Product images">
+          {%- for media in product.media -%}
+            <div class="nb-gallery__slide" data-gallery-slide="{{ forloop.index0 }}" data-media-id="{{ media.id }}">
+              {%- case media.media_type -%}
+                {%- when 'image' -%}
+                  {%- assign slide_loading = 'lazy' -%}{%- if forloop.first -%}{%- assign slide_loading = 'eager' -%}{%- endif -%}
+                  {{ media | image_url: width: 1600 | image_tag: widths: '540, 720, 900, 1200, 1600', sizes: '(min-width: 990px) 56vw, 100vw', alt: media.alt, loading: slide_loading }}
+                {%- when 'video' or 'external_video' -%}
+                  {{ media | media_tag: image_size: '1200x', controls: true, loop: true }}
+                {%- else -%}
+                  {{ media | media_tag }}
+              {%- endcase -%}
+            </div>
+          {%- else -%}
+            <div class="nb-gallery__slide" data-gallery-slide="0"><span class="nb-ph" aria-hidden="true"></span></div>
+          {%- endfor -%}
+        </div>
+      </div>
+
+      <div class="nb-gallery__thumbs" data-gallery-thumbs>
+        {%- for media in product.media -%}
+          <button type="button" class="nb-gallery__thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb="{{ forloop.index0 }}" aria-label="Show image {{ forloop.index }}">
+            {{ media.preview_image | image_url: width: 200 | image_tag: widths: '100, 200', alt: media.alt, loading: 'lazy' }}
+          </button>
+        {%- else -%}
+          {%- for i in (1..7) -%}
+            <span class="nb-gallery__thumb{% if forloop.first %} is-active{% endif %}" aria-hidden="true"><span class="nb-ph"></span></span>
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- comment -%} ============ BUY BOX ============ {%- endcomment -%}
+    <div class="nb-buybox">
+
+      {%- if section.settings.rating_text != blank -%}
+      <div class="nb-rating">
+        {% render 'stars', rating: section.settings.rating_stars %}
+        <span class="nb-rating__text">{{ section.settings.rating_text }}</span>
+        {%- liquid
+          assign av = 'avatar_1,avatar_2,avatar_3,avatar_4,avatar_5' | split: ','
+        -%}
+        <span class="nb-rating__avatars">
+          {%- for key in av -%}
+            {%- assign img = section.settings[key] -%}
+            {%- if img != blank -%}<span class="nb-rating__avatar">{{ img | image_url: width: 80 | image_tag: widths: '40, 80', alt: '', loading: 'lazy' }}</span>{%- endif -%}
+          {%- endfor -%}
+        </span>
+      </div>
+      {%- elsif request.design_mode -%}
+        <div class="nb-rating"><span class="nb-hint">[Rating line · reference: 'Rated 5/5 by 7,485 happy customers' · only fill with verified review data]</span></div>
+      {%- endif -%}
+
+      <h1 class="nb-pdp__title">{{ product.title }}</h1>
+
+      <div class="nb-pdp__priceRow">
+        <span class="nb-pdp__price" data-price>{{ current.price | money }}</span>
+        <s class="nb-pdp__compare" data-compare{% unless has_compare %} hidden{% endunless %}>{{ current.compare_at_price | money }}</s>
+        {%- if section.settings.pill_text != blank -%}
+          <span class="nb-pill">{%- if section.settings.pill_icon != blank -%}{{ section.settings.pill_icon | image_url: width: 40 | image_tag: widths: '20, 40', alt: '', loading: 'lazy' }}{%- endif -%}{{ section.settings.pill_text }}</span>
+        {%- elsif request.design_mode -%}
+          <span class="nb-pill nb-hint">[Pill · reference: '100% US OWNED' - only if true]</span>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} feature chips (2 x 2) {%- endcomment -%}
+      {%- assign chip_count = 0 -%}
+      {%- for block in section.blocks -%}{%- if block.type == 'chip' and block.settings.text != blank -%}{%- assign chip_count = chip_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      {%- if chip_count > 0 -%}
+      <ul class="nb-chips" role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'chip' and block.settings.text != blank -%}
+            <li class="nb-chip" {{ block.shopify_attributes }}>{% render 'icon', name: block.settings.icon, size: 16 %}<span>{{ block.settings.text }}</span></li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+      {%- endif -%}
+
+      <div class="nb-pdp__intro rte">
+        {%- if section.settings.intro_bold != blank or section.settings.intro != blank -%}
+          <p>{%- if section.settings.intro_bold != blank -%}<strong>{{ section.settings.intro_bold }}</strong> {%- endif -%}{{ section.settings.intro }}</p>
+        {%- elsif request.design_mode -%}
+          <p class="nb-hint">[Mechanism intro · reference: 3 short sentences, ~28 words, first sentence bold: 'Most products only work on the top layer of skin.' → problem starts deeper → our ingredient reaches the source]</p>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.sale_title != blank -%}
+      <div class="nb-sale">
+        {% render 'icon', name: 'clock', size: 14 %}
+        <span class="nb-sale__title">{{ section.settings.sale_title }}</span>
+        {%- if section.settings.sale_live != blank -%}<span class="nb-sale__live">{{ section.settings.sale_live }}</span>{%- endif -%}
+        {%- if section.settings.sale_note != blank -%}<span class="nb-sale__note">{{ section.settings.sale_note }}</span>{%- endif -%}
+      </div>
+      {%- endif -%}
+
+      {%- if section.settings.sold_percent > 0 -%}
+      <div class="nb-sold" role="img" aria-label="{{ section.settings.sold_percent }}% {{ section.settings.sold_label }}">
+        <div class="nb-sold__track"><span class="nb-sold__fill" style="width:{{ section.settings.sold_percent }}%"></span></div>
+        <span class="nb-sold__text">{{ section.settings.sold_percent }}% {{ section.settings.sold_label }}</span>
+      </div>
+      {%- endif -%}
+
+      {%- form 'product', product, id: form_id, class: 'nb-form', data-product-form: '', novalidate: 'novalidate' -%}
+
+        {%- if section.settings.offers_heading != blank -%}
+          <h2 class="nb-offers__heading"><span>{{ section.settings.offers_heading }}</span></h2>
+        {%- endif -%}
+
+        {%- if offer_count > 0 -%}
+        <div class="nb-offers" role="radiogroup" data-offers>
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'offer' -%}
+              {%- assign vi = block.settings.variant_position | minus: 1 -%}
+              {%- assign v = product.variants[vi] -%}
+              {%- if v -%}
+                {%- liquid
+                  assign is_selected = false
+                  if v.id == current.id
+                    assign is_selected = true
+                  endif
+                  assign v_compare = false
+                  if v.compare_at_price > v.price
+                    assign v_compare = true
+                  endif
+                  assign title = block.settings.title | default: v.title
+                  assign save_text = block.settings.savings_text
+                  if save_text == blank and v_compare
+                    assign pct = v.compare_at_price | minus: v.price | times: 100.0 | divided_by: v.compare_at_price | round
+                    assign save_text = 'You save ' | append: pct | append: '%'
+                  endif
+                -%}
+                <label class="nb-offer{% if is_selected %} is-selected{% endif %}{% unless v.available %} is-soldout{% endunless %}" data-offer {{ block.shopify_attributes }}>
+                  {%- if block.settings.badge != blank -%}<span class="nb-offer__badge">{{ block.settings.badge }}</span>{%- endif -%}
+                  <input class="nb-offer__input" type="radio" name="id" value="{{ v.id }}"
+                    {% if is_selected %}checked{% endif %}
+                    {% unless v.available %}disabled{% endunless %}
+                    data-variant-id="{{ v.id }}"
+                    data-price="{{ v.price | money }}"
+                    data-compare="{{ v.compare_at_price | money }}"
+                    data-has-compare="{{ v_compare }}"
+                    data-available="{{ v.available }}">
+                  <span class="nb-offer__thumb">{% render 'img', image: block.settings.image, ratio: '1/1', sizes: '60px', widths: '60, 120' %}</span>
+                  <span class="nb-offer__body">
+                    <span class="nb-offer__row">
+                      <span class="nb-offer__title">{{ title }}</span>
+                      {%- if block.settings.per_day != blank -%}<span class="nb-offer__perday">{{ block.settings.per_day }}</span>{%- endif -%}
+                    </span>
+                    {%- if save_text != blank -%}<span class="nb-offer__save">{{ save_text }}</span>{%- endif -%}
+                  </span>
+                  <span class="nb-offer__prices">
+                    <span class="nb-offer__price">{{ v.price | money }}</span>
+                    {%- if v_compare -%}<s class="nb-offer__compare">{{ v.compare_at_price | money }}</s>{%- endif -%}
+                  </span>
+                </label>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        {%- else -%}
+          <input type="hidden" name="id" value="{{ current.id }}" data-variant-id="{{ current.id }}" data-price="{{ current.price | money }}" data-compare="{{ current.compare_at_price | money }}" data-has-compare="{{ has_compare }}" data-available="{{ current.available }}" data-single-variant>
+        {%- endif -%}
+
+        {%- comment -%} Selling plans (real Shopify selling_plan_groups). Hidden input is the submitted value. {%- endcomment -%}
+        {%- if has_plans -%}
+          <div class="nb-plans" data-plans>
+            <input type="hidden" name="selling_plan" value="" data-selling-plan-input>
+            <label class="nb-plan"><input type="radio" name="nb_purchase_type" value="" checked data-plan-radio>
+              <span>{{ section.settings.one_time_label | default: 'One-time purchase' }}</span></label>
+            {%- for variant in product.variants -%}
+              <div class="nb-plans__group" data-plans-for="{{ variant.id }}"{% unless variant.id == current.id %} hidden{% endunless %}>
+                {%- for allocation in variant.selling_plan_allocations -%}
+                  <label class="nb-plan"><input type="radio" name="nb_purchase_type" value="{{ allocation.selling_plan.id }}" data-plan-radio>
+                    <span>{{ allocation.selling_plan.name }}</span></label>
+                {%- endfor -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        <button type="submit" class="nb-btn nb-btn--block nb-atc" data-atc {% unless current.available %}disabled{% endunless %}>
+          <span data-atc-label>{% if current.available %}{{ section.settings.atc_label | default: 'ADD TO CART' }}{% else %}{{ 'product.sold_out' | t }}{% endif %}</span>
+          <span class="nb-atc__prices" data-atc-prices{% unless current.available %} hidden{% endunless %}>
+            <span>&nbsp;-&nbsp;</span><span data-atc-price>{{ current.price | money }}</span>
+            <s data-atc-compare{% unless has_compare %} hidden{% endunless %}>{{ current.compare_at_price | money }}</s>
+          </span>
+        </button>
+        <p class="nb-form__error" data-form-error role="alert" hidden></p>
+      {%- endform -%}
+
+      {%- if section.settings.delivery_days > 0 -%}
+        <p class="nb-delivery" data-delivery data-days="{{ section.settings.delivery_days }}" data-days-max="{{ section.settings.delivery_days_max | default: section.settings.delivery_days }}" data-skip-weekends="{{ section.settings.delivery_skip_weekends }}" data-locale="{{ request.locale.iso_code }}">
+          {% render 'icon', name: 'truck', size: 22 %}
+          <span>{{ section.settings.delivery_prefix }}</span>
+          <strong class="nb-delivery__date" data-delivery-date></strong>
+          {%- if section.settings.delivery_suffix != blank -%}<span>{{ section.settings.delivery_suffix }}</span>{%- endif -%}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.sub_note_1 != blank or section.settings.sub_note_2 != blank -%}
+        <p class="nb-subnote">
+          {%- if section.settings.sub_note_1 != blank -%}<span>{% render 'icon', name: 'repeat', size: 12 %}{{ section.settings.sub_note_1 }}</span>{%- endif -%}
+          {%- if section.settings.sub_note_2 != blank -%}<span>{% render 'icon', name: 'check', size: 12 %}{{ section.settings.sub_note_2 }}</span>{%- endif -%}
+        </p>
+      {%- endif -%}
+
+      {%- comment -%} trust rows {%- endcomment -%}
+      {%- assign trust_count = 0 -%}
+      {%- for block in section.blocks -%}{%- if block.type == 'trust_row' and block.settings.text != blank -%}{%- assign trust_count = trust_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      {%- if trust_count > 0 -%}
+      <ul class="nb-trust" role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'trust_row' and block.settings.text != blank -%}
+            <li {{ block.shopify_attributes }}>
+              <span class="nb-trust__icon">{%- if block.settings.icon != blank -%}{{ block.settings.icon | image_url: width: 60 | image_tag: widths: '30, 60', alt: '', loading: 'lazy' }}{%- else -%}{% render 'icon', name: 'shield', size: 20 %}{%- endif -%}</span>
+              <span>{{ block.settings.text }}</span>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+      {%- endif -%}
+
+      {%- comment -%} accordions {%- endcomment -%}
+      <div class="nb-acc" data-accordions>
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'accordion' -%}
+            {%- if block.settings.title != blank -%}
+            <div class="nb-acc__item" data-acc {{ block.shopify_attributes }}>
+              <button type="button" class="nb-acc__btn" aria-expanded="false" aria-controls="acc-{{ block.id }}" data-acc-btn>
+                <span>{{ block.settings.title }}</span>
+                <span class="nb-acc__icon">{% render 'icon', name: 'plus-circle', size: 20 %}</span>
+              </button>
+              <div class="nb-acc__panel" id="acc-{{ block.id }}" role="region">
+                <div class="nb-acc__inner rte">{{ block.settings.content }}</div>
+              </div>
+            </div>
+            {%- elsif request.design_mode -%}
+            <div class="nb-acc__item" {{ block.shopify_attributes }}><div class="nb-acc__btn nb-hint">[Accordion title - empty, hidden on storefront]</div></div>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.faq_link_label != blank -%}
+        <a class="nb-faqlink" href="{{ section.settings.faq_link_url | default: '#faq' }}">{{ section.settings.faq_link_label }}</a>
+      {%- endif -%}
+
+      {%- comment -%} See it in action (video cards) {%- endcomment -%}
+      {%- assign video_count = 0 -%}
+      {%- for block in section.blocks -%}{%- if block.type == 'video_card' -%}{%- assign video_count = video_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      {%- if video_count > 0 -%}
+      <div class="nb-videos">
+        {%- if section.settings.videos_heading != blank -%}<h2 class="nb-videos__heading">{{ section.settings.videos_heading }}</h2>{%- endif -%}
+        <div class="nb-videos__row">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'video_card' -%}
+              {%- liquid
+                assign has_video = false
+                if block.settings.video != blank or block.settings.video_url != blank
+                  assign has_video = true
+                endif
+              -%}
+              <div class="nb-video" {{ block.shopify_attributes }}>
+                <button type="button" class="nb-video__btn" {% if has_video %}data-video-open="video-{{ block.id }}"{% else %}disabled{% endif %} aria-label="Play video">
+                  {% render 'img', image: block.settings.cover, ratio: '9/16', sizes: '120px', widths: '120, 240, 360' %}
+                  {%- if has_video -%}<span class="nb-video__play">{% render 'icon', name: 'play', size: 28 %}</span>{%- endif -%}
+                </button>
+                {%- if has_video -%}
+                <template id="video-{{ block.id }}">
+                  {%- if block.settings.video != blank -%}
+                    {{ block.settings.video | video_tag: autoplay: true, controls: true, loop: true, playsinline: true, image_size: '720x' }}
+                  {%- elsif block.settings.video_url.type == 'youtube' -%}
+                    <iframe src="https://www.youtube.com/embed/{{ block.settings.video_url.id }}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Video"></iframe>
+                  {%- elsif block.settings.video_url.type == 'vimeo' -%}
+                    <iframe src="https://player.vimeo.com/video/{{ block.settings.video_url.id }}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>
+                  {%- endif -%}
+                </template>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="nb-modal" data-video-modal hidden>
+    <button type="button" class="nb-modal__close" data-video-close aria-label="{{ 'general.close' | t }}">{% render 'icon', name: 'close', size: 24 %}</button>
+    <div class="nb-modal__body" data-video-body></div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product main",
+  "tag": "section",
+  "class": "section-product-main",
+  "settings": [
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "pad_top", "label": "Top padding (px)", "min": 0, "max": 120, "step": 2, "default": 16 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding (px)", "min": 0, "max": 160, "step": 2, "default": 48 },
+
+    { "type": "header", "content": "Gallery" },
+    { "type": "text", "id": "badge_text", "label": "Gallery badge text", "info": "Reference: 'BEST SELLER' + emoji (top-left of main image). Blank = hidden. Only use if true." },
+
+    { "type": "header", "content": "Rating line (real review data only)" },
+    { "type": "range", "id": "rating_stars", "label": "Stars shown", "min": 0, "max": 5, "step": 1, "default": 0 },
+    { "type": "text", "id": "rating_text", "label": "Rating text", "info": "Reference: 'Rated 5/5 by 7,485 happy customers'. Blank = whole line hidden." },
+    { "type": "image_picker", "id": "avatar_1", "label": "Customer avatar 1" },
+    { "type": "image_picker", "id": "avatar_2", "label": "Customer avatar 2" },
+    { "type": "image_picker", "id": "avatar_3", "label": "Customer avatar 3" },
+    { "type": "image_picker", "id": "avatar_4", "label": "Customer avatar 4" },
+    { "type": "image_picker", "id": "avatar_5", "label": "Customer avatar 5" },
+
+    { "type": "header", "content": "Title row pill" },
+    { "type": "text", "id": "pill_text", "label": "Pill text", "default": "100% US OWNED", "info": "Reference: '100% US OWNED' with flag." },
+    { "type": "image_picker", "id": "pill_icon", "label": "Pill icon (flag)" },
+
+    { "type": "header", "content": "Intro paragraph" },
+    { "type": "text", "id": "intro_bold", "label": "Bold opening sentence", "info": "Reference: bold problem statement, ~9 words." },
+    { "type": "textarea", "id": "intro", "label": "Rest of paragraph", "info": "Reference: 2 sentences, ~20 words total. Problem starts deeper → how the key ingredient reaches it." },
+
+    { "type": "header", "content": "Sale banner (leave blank if no sale)" },
+    { "type": "text", "id": "sale_title", "label": "Banner title", "info": "Reference: 'CYBER WEEK SALE'" },
+    { "type": "text", "id": "sale_live", "label": "Banner highlight", "info": "Reference: 'LIVE!'" },
+    { "type": "text", "id": "sale_note", "label": "Banner note (right)", "info": "Reference: 'Our best pricing live now'" },
+
+    { "type": "header", "content": "Stock bar (real inventory data only)" },
+    { "type": "range", "id": "sold_percent", "label": "Sold %", "min": 0, "max": 100, "step": 1, "default": 0, "info": "0 = hidden." },
+    { "type": "text", "id": "sold_label", "label": "Label", "default": "Sold" },
+
+    { "type": "header", "content": "Offers" },
+    { "type": "text", "id": "offers_heading", "label": "Offers heading", "info": "Reference: 'CYBER WEEK DEALS ARE LIVE' with rule lines either side." },
+
+    { "type": "header", "content": "Add to cart" },
+    { "type": "text", "id": "atc_label", "label": "Button label", "default": "ADD TO CART" },
+
+    { "type": "header", "content": "Delivery estimate" },
+    { "type": "range", "id": "delivery_days", "label": "Earliest delivery (days)", "min": 0, "max": 30, "step": 1, "default": 3, "info": "0 = hidden. Dates are calculated in the browser from today." },
+    { "type": "range", "id": "delivery_days_max", "label": "Latest delivery (days)", "min": 0, "max": 30, "step": 1, "default": 5, "info": "Same as earliest = a single date; higher = a date range." },
+    { "type": "checkbox", "id": "delivery_skip_weekends", "label": "Count business days only", "default": false },
+    { "type": "text", "id": "delivery_prefix", "label": "Prefix", "default": "Delivered between" },
+    { "type": "text", "id": "delivery_suffix", "label": "Suffix", "info": "Reference: 'with Express Shipping'. Only if true." },
+
+    { "type": "header", "content": "Subscription note (under delivery)" },
+    { "type": "text", "id": "one_time_label", "label": "One-time purchase label (used only if product has selling plans)", "default": "One-time purchase" },
+    { "type": "text", "id": "sub_note_1", "label": "Note 1", "info": "Reference: 'Delivery every 30 days'" },
+    { "type": "text", "id": "sub_note_2", "label": "Note 2", "info": "Reference: 'Cancel anytime'" },
+
+    { "type": "header", "content": "FAQ link" },
+    { "type": "text", "id": "faq_link_label", "label": "Label", "default": "More FAQ's" },
+    { "type": "text", "id": "faq_link_url", "label": "Link", "default": "#faq" },
+
+    { "type": "header", "content": "Videos" },
+    { "type": "text", "id": "videos_heading", "label": "Heading", "default": "SEE IT IN ACTION" }
+  ],
+  "blocks": [
+    {
+      "type": "chip",
+      "name": "Feature chip",
+      "limit": 4,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "sparkle", "options": [
+          { "value": "sparkle", "label": "Sparkle" }, { "value": "droplet", "label": "Droplet" }, { "value": "leaf", "label": "Leaf" },
+          { "value": "clock", "label": "Clock" }, { "value": "heart", "label": "Heart" }, { "value": "shield", "label": "Shield" },
+          { "value": "star", "label": "Star" }, { "value": "user", "label": "User" }, { "value": "eye", "label": "Eye" }, { "value": "check", "label": "Check" } ] },
+        { "type": "text", "id": "text", "label": "Text", "info": "Reference: 2-4 word benefit/fact, e.g. 'Results in 2-3 weeks'. Leave blank unless supported by your product information." }
+      ]
+    },
+    {
+      "type": "offer",
+      "name": "Offer card",
+      "limit": 6,
+      "settings": [
+        { "type": "range", "id": "variant_position", "label": "Product variant position", "min": 1, "max": 10, "step": 1, "default": 1, "info": "1 = first variant in the product's variant list. Price and compare-at price come from that variant." },
+        { "type": "text", "id": "title", "label": "Title override", "info": "Blank = variant name. Reference: 'Buy 1', 'Buy 2 + Get 1 Free', 'Buy 3 + Get 2 Free'." },
+        { "type": "text", "id": "per_day", "label": "Per-day pill", "info": "Reference: 'Only $1.08/day'. Enter only when you have calculated it for your real pricing." },
+        { "type": "text", "id": "savings_text", "label": "Savings text override", "info": "Blank = auto-calculated 'You save X%' from compare-at price (hidden when no compare-at price)." },
+        { "type": "text", "id": "badge", "label": "Corner badge", "info": "Reference: 'MOST POPULAR' / 'BEST VALUE'." },
+        { "type": "image_picker", "id": "image", "label": "Card image (square thumbnail)" },
+        { "type": "checkbox", "id": "default_selected", "label": "Selected by default", "default": false }
+      ]
+    },
+    {
+      "type": "trust_row",
+      "name": "Trust row",
+      "limit": 3,
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "Icon image (blank = shield icon)" },
+        { "type": "text", "id": "text", "label": "Text", "info": "Reference: '60-Day Money-Back Guarantee', 'Ships From Our Indiana Warehouse'. Only real policies." }
+      ]
+    },
+    {
+      "type": "accordion",
+      "name": "Accordion",
+      "limit": 8,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "info": "Blank = row hidden on the storefront." },
+        { "type": "richtext", "id": "content", "label": "Content" }
+      ]
+    },
+    {
+      "type": "video_card",
+      "name": "Video card",
+      "limit": 6,
+      "settings": [
+        { "type": "image_picker", "id": "cover", "label": "Cover image (9:16)" },
+        { "type": "video", "id": "video", "label": "Shopify-hosted video" },
+        { "type": "video_url", "id": "video_url", "label": "or YouTube / Vimeo URL", "accept": ["youtube", "vimeo"] }
+      ]
+    }
+  ]
+}
+{% endschema %}

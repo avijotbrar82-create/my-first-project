@@ -1,0 +1,31 @@
+<section class="nb-ba" style="--sec-pt:{{ section.settings.pad_top }}px;--sec-pb:{{ section.settings.pad_bottom }}px;">
+  <div class="nb-ba__inner">
+    <figure class="nb-ba__item">
+      {% render 'img', image: section.settings.before_image, ratio: '3/4', sizes: '(min-width: 990px) 385px, 46vw', widths: '385, 540, 770', class: 'nb-ba__img' %}
+      {%- if section.settings.before_label != blank -%}<figcaption class="nb-ba__pill nb-ba__pill--before">{{ section.settings.before_label }}</figcaption>{%- endif -%}
+    </figure>
+    <figure class="nb-ba__item">
+      {% render 'img', image: section.settings.after_image, ratio: '3/4', sizes: '(min-width: 990px) 385px, 46vw', widths: '385, 540, 770', class: 'nb-ba__img' %}
+      {%- if section.settings.after_label != blank -%}<figcaption class="nb-ba__pill nb-ba__pill--after">{{ section.settings.after_label }}</figcaption>{%- endif -%}
+    </figure>
+    {%- if section.settings.show_arrow -%}
+    <svg class="nb-ba__arrow" viewBox="0 0 300 80" aria-hidden="true"><path d="M2 38 C70 30 150 36 230 40 L222 22 L298 44 L214 70 L226 50 C150 48 70 44 2 50z" fill="var(--golden)"/></svg>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Before / after",
+  "settings": [
+    { "type": "range", "id": "pad_top", "label": "Top padding (px)", "min": 0, "max": 160, "step": 2, "default": 40 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding (px)", "min": 0, "max": 160, "step": 2, "default": 72 },
+    { "type": "image_picker", "id": "before_image", "label": "Before image (3:4)", "info": "Only use genuine, consented customer photos." },
+    { "type": "image_picker", "id": "after_image", "label": "After image (3:4)" },
+    { "type": "text", "id": "before_label", "label": "Before pill label", "default": "BEFORE" },
+    { "type": "text", "id": "after_label", "label": "After pill label", "default": "AFTER" },
+    { "type": "checkbox", "id": "show_arrow", "label": "Show arrow between images", "default": true }
+  ],
+  "presets": [{ "name": "Before / after" }]
+}
+{% endschema %}

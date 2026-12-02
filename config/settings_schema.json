@@ -1,0 +1,65 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Nurtured Bloom PDP",
+    "theme_version": "1.0.0",
+    "theme_author": "Nurtured Bloom",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/support"
+  },
+  {
+    "name": "Colours",
+    "settings": [
+      { "type": "header", "content": "Nurtured Bloom colour system" },
+      { "type": "color", "id": "color_golden", "label": "Signature golden yellow", "default": "#F7C52D" },
+      { "type": "color", "id": "color_green", "label": "Botanical green", "default": "#55934F" },
+      { "type": "color", "id": "color_forest", "label": "Deep forest green", "default": "#193B24" },
+      { "type": "color", "id": "color_ivory", "label": "Warm ivory", "default": "#FFF8E6" },
+      { "type": "color", "id": "color_soft", "label": "Soft botanical green", "default": "#E9F0E3" },
+      { "type": "color", "id": "color_white", "label": "Pure white", "default": "#FFFFFF" },
+      { "type": "color", "id": "color_bar", "label": "Product bar green", "default": "#4D8746" },
+      { "type": "color", "id": "color_dark2", "label": "Secondary dark green", "default": "#356832" }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      { "type": "font_picker", "id": "type_body_font", "label": "Body font", "default": "poppins_n4", "info": "Reference uses Poppins." },
+      { "type": "font_picker", "id": "type_heading_font", "label": "Heading font", "default": "poppins_n3", "info": "Reference headings are Poppins Light/Regular." },
+      { "type": "font_picker", "id": "type_script_font", "label": "Script accent font", "default": "poppins_i4", "info": "The reference uses a calligraphic script for 'Any questions?' and ingredient names. Its exact family could not be identified from the PDF; pick a script font here." }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      { "type": "range", "id": "page_width", "label": "Maximum page width (px)", "min": 1200, "max": 1920, "step": 20, "default": 1440 },
+      { "type": "range", "id": "pad_x_desktop", "label": "Side padding, desktop (px)", "min": 16, "max": 120, "step": 2, "default": 64 },
+      { "type": "range", "id": "pad_x_mobile", "label": "Side padding, mobile (px)", "min": 8, "max": 40, "step": 2, "default": 16 }
+    ]
+  },
+  {
+    "name": "Cart drawer",
+    "settings": [
+      { "type": "text", "id": "cart_title", "label": "Drawer title", "default": "Your cart" },
+      { "type": "text", "id": "cart_empty", "label": "Empty cart text", "default": "Your cart is empty." },
+      { "type": "text", "id": "cart_checkout_label", "label": "Checkout button label", "default": "CHECKOUT" },
+      { "type": "text", "id": "cart_note", "label": "Note under checkout button" }
+    ]
+  },
+  {
+    "name": "Corner ribbon",
+    "settings": [
+      { "type": "paragraph", "content": "Fixed bottom-left corner ribbon. Hidden while the text is empty. Reference text: 'Get 5% Off'. Only fill it in with an offer you really run." },
+      { "type": "text", "id": "ribbon_text", "label": "Ribbon text" },
+      { "type": "url", "id": "ribbon_link", "label": "Ribbon link" }
+    ]
+  },
+  {
+    "name": "Social links",
+    "settings": [
+      { "type": "text", "id": "social_instagram", "label": "Instagram URL" },
+      { "type": "text", "id": "social_facebook", "label": "Facebook URL" },
+      { "type": "text", "id": "social_pinterest", "label": "Pinterest URL" }
+    ]
+  }
+]

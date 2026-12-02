@@ -1,0 +1,43 @@
+<header class="nb-header">
+  <div class="nb-header__inner">
+    <button type="button" class="nb-header__btn nb-header__menu" data-open="menu-drawer" aria-label="{{ 'general.menu' | t }}" aria-controls="menu-drawer" aria-expanded="false">
+      {% render 'icon', name: 'menu', size: 22 %}
+    </button>
+
+    <a href="{{ routes.root_url }}" class="nb-header__logo">
+      {%- if section.settings.logo != blank -%}
+        {{ section.settings.logo | image_url: width: 400 | image_tag: widths: '120, 200, 400', height: section.settings.logo_height, alt: shop.name, loading: 'eager' }}
+      {%- else -%}
+        <span class="nb-header__logo-text">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+
+    <a href="{{ routes.cart_url }}" class="nb-header__btn nb-header__cart" data-open="cart-drawer" aria-label="{{ 'general.cart' | t }}">
+      {% render 'icon', name: 'bag', size: 22 %}
+      <span class="nb-header__count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+    </a>
+  </div>
+</header>
+
+<aside class="nb-drawer nb-drawer--left" id="menu-drawer" data-drawer aria-hidden="true" aria-label="{{ 'general.menu' | t }}">
+  <div class="nb-drawer__head">
+    <button type="button" class="nb-header__btn" data-close aria-label="{{ 'general.close' | t }}">{% render 'icon', name: 'close' %}</button>
+  </div>
+  <nav class="nb-drawer__body">
+    {%- for link in linklists[section.settings.menu].links -%}
+      <a class="nb-drawer__link" href="{{ link.url }}">{{ link.title }}</a>
+    {%- endfor -%}
+  </nav>
+</aside>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo (circular badge logo in the reference)" },
+    { "type": "range", "id": "logo_height", "label": "Logo height (px)", "min": 30, "max": 120, "step": 2, "default": 64 },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+    { "type": "color", "id": "bg", "label": "Background override" }
+  ]
+}
+{% endschema %}

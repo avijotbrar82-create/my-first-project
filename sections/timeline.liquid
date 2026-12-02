@@ -1,0 +1,69 @@
+<section class="nb-timeline" style="--sec-pt:{{ section.settings.pad_top }}px;--sec-pb:{{ section.settings.pad_bottom }}px;">
+  <div class="nb-timeline__inner">
+    <h2 class="nb-h2 nb-timeline__heading">
+      {{ section.settings.heading_1 }}<br>
+      {{ section.settings.heading_2 }} <em>{{ section.settings.heading_em | default: shop.name }}</em>
+    </h2>
+
+    <ol class="nb-tl" role="list" data-timeline>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'step' -%}
+          <li class="nb-tl__step {% cycle 'is-left', 'is-right' %}" data-tl-step {{ block.shopify_attributes }}>
+            <span class="nb-tl__dot">{% render 'icon', name: 'check-circle', size: 22 %}</span>
+            <div class="nb-tl__card">
+              {%- if block.settings.label != blank or request.design_mode -%}
+              <p class="nb-tl__label">{%- if block.settings.emoji != blank -%}<span aria-hidden="true">{{ block.settings.emoji }}</span> {% endif -%}{{ block.settings.label | default: '[STEP LABEL]' }}</p>
+              {%- endif -%}
+              {%- if block.settings.box_title != blank or block.settings.box_text != blank or request.design_mode -%}
+              <div class="nb-tl__box">
+                {% render 'slot', value: block.settings.box_title, hint: 'Phase headline · 3-4 words', tag: 'strong' %}
+                {% render 'slot', value: block.settings.box_text, hint: 'Phase explanation · 2-3 sentences, ~38 words', tag: 'p' %}
+              </div>
+              {%- endif -%}
+              {% render 'slot', value: block.settings.sub_title, hint: 'Result headline · 3-6 words', tag: 'h3', class: 'nb-tl__sub' %}
+              {%- assign bullets = block.settings.bullets | newline_to_br | split: '<br />' -%}
+              <ul class="nb-tl__list" role="list">
+                {%- for b in bullets -%}{%- assign t = b | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}
+              </ul>
+            </div>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ol>
+
+    {%- if section.settings.button_label != blank -%}
+      <div class="nb-center"><a class="nb-btn nb-btn--sm" href="{{ section.settings.button_link | default: '#MainContent' }}">{{ section.settings.button_label }}</a></div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Expectation timeline",
+  "settings": [
+    { "type": "range", "id": "pad_top", "label": "Top padding (px)", "min": 0, "max": 160, "step": 2, "default": 64 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding (px)", "min": 0, "max": 160, "step": 2, "default": 56 },
+    { "type": "text", "id": "heading_1", "label": "Heading line 1", "default": "What you should expect" },
+    { "type": "text", "id": "heading_2", "label": "Heading line 2 (regular part)", "default": "from using" },
+    { "type": "text", "id": "heading_em", "label": "Heading line 2 (bold italic part)", "default": "Nurtured Bloom" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "SHOP NOW" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Timeline step",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "emoji", "label": "Label emoji", "default": "🗓️" },
+        { "type": "text", "id": "label", "label": "Label", "info": "Reference: 'FIRST USE', 'WEEKS 2-3', 'DAY 60', 'DAY 90'. Only timings you can substantiate." },
+        { "type": "text", "id": "box_title", "label": "Box title" },
+        { "type": "textarea", "id": "box_text", "label": "Box text" },
+        { "type": "text", "id": "sub_title", "label": "Sub-heading (under box)" },
+        { "type": "textarea", "id": "bullets", "label": "Bullets (one per line)", "info": "Reference: 3 short lines, 4-9 words each." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Expectation timeline" }]
+}
+{% endschema %}

@@ -1,0 +1,19 @@
+{
+  "general": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "close": "Close",
+    "cart": "Cart",
+    "search": "Search"
+  },
+  "cart": {
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "quantity": "Quantity"
+  },
+  "product": {
+    "add_to_cart": "ADD TO CART",
+    "sold_out": "SOLD OUT",
+    "adding": "ADDING…"
+  }
+}

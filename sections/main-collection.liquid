@@ -1,0 +1,12 @@
+<div class="nb-simple">
+  <h1 class="nb-h2">{{ collection.title }}</h1>
+  {%- paginate collection.products by 24 -%}
+  <ul class="nb-grid" role="list">
+    {%- for product in collection.products -%}
+      <li><a href="{{ product.url }}">{% render 'img', image: product.featured_image, ratio: '1/1', sizes: '(min-width: 990px) 25vw, 50vw' %}<p>{{ product.title }}</p><p>{{ product.price | money }}</p></a></li>
+    {%- endfor -%}
+  </ul>
+  {%- if paginate.pages > 1 -%}<div class="nb-center">{{ paginate | default_pagination }}</div>{%- endif -%}
+  {%- endpaginate -%}
+</div>
+{% schema %}{ "name": "Collection" }{% endschema %}

@@ -1,0 +1,37 @@
+{%- liquid
+  assign has_text = false
+  if section.settings.text != blank
+    assign has_text = true
+  endif
+-%}
+{%- if has_text or request.design_mode -%}
+<div class="nb-announce" style="{% if section.settings.bg != blank %}--ann-bg:{{ section.settings.bg }};{% endif %}{% if section.settings.color != blank %}--ann-fg:{{ section.settings.color }};{% endif %}" data-countdown-root>
+  <div class="nb-announce__inner">
+    {% render 'slot', value: section.settings.text, hint: 'Announcement text · reference: urgency line ending in a colon, ~34 characters, uppercase', class: 'nb-announce__text' %}
+    {%- if section.settings.countdown_end != blank -%}
+      <div class="nb-countdown" data-countdown="{{ section.settings.countdown_end }}" data-tz-offset="{{ section.settings.countdown_tz | default: '+00:00' }}" aria-live="off">
+        {%- assign units = 'days,hrs,min,sec' | split: ',' -%}
+        {%- for unit in units -%}
+          <div class="nb-countdown__unit">
+            <span class="nb-countdown__num" data-cd="{{ unit }}">00</span>
+            <span class="nb-countdown__label">{{ unit | upcase }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    { "type": "text", "id": "text", "label": "Text", "info": "Reference: 'CYBER WEEK DEALS WILL SELL OUT IN:'. Left blank - supply your own campaign wording." },
+    { "type": "text", "id": "countdown_end", "label": "Countdown end (YYYY-MM-DD HH:MM)", "info": "Leave blank to hide the countdown. Reference shows DAYS / HRS / MIN / SEC boxes. Only use a real deadline." },
+    { "type": "text", "id": "countdown_tz", "label": "Countdown time zone offset", "default": "+00:00", "info": "e.g. -05:00" },
+    { "type": "color", "id": "bg", "label": "Background override" },
+    { "type": "color", "id": "color", "label": "Text colour override" }
+  ]
+}
+{% endschema %}

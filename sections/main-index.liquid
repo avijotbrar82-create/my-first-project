@@ -1,0 +1,9 @@
+<div class="nb-simple">
+  <h1 class="nb-h2">{{ section.settings.heading | default: shop.name }}</h1>
+  <ul class="nb-grid" role="list">
+    {%- for product in collections.all.products limit: 12 -%}
+      <li><a href="{{ product.url }}">{% render 'img', image: product.featured_image, ratio: '1/1', sizes: '(min-width: 990px) 25vw, 50vw' %}<p>{{ product.title }}</p><p>{{ product.price | money }}</p></a></li>
+    {%- endfor -%}
+  </ul>
+</div>
+{% schema %}{ "name": "Home", "settings": [{ "type": "text", "id": "heading", "label": "Heading" }] }{% endschema %}

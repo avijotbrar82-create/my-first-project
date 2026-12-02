@@ -1,0 +1,70 @@
+<section class="nb-ingr" style="--sec-pt:{{ section.settings.pad_top }}px;--sec-pb:{{ section.settings.pad_bottom }}px;{% if section.settings.bg != blank %}--ingr-bg:{{ section.settings.bg }};{% endif %}">
+  <div class="nb-ingr__inner">
+    {% render 'slot', value: section.settings.heading, hint: 'Mechanism headline · reference: "How do the ingredients work?" - a question, ~5 words', tag: 'h2', class: 'nb-h2' %}
+
+    <div class="nb-ingr__list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign has_content = false
+          if block.settings.benefit != blank or block.settings.names != blank or block.settings.text != blank or request.design_mode
+            assign has_content = true
+          endif
+        -%}
+        {%- if block.type == 'row' and has_content -%}
+          <div class="nb-ingr__row" {{ block.shopify_attributes }}>
+            <div class="nb-ingr__left">
+              <span class="nb-ingr__icon">{%- if block.settings.icon != blank -%}{{ block.settings.icon | image_url: width: 160 | image_tag: widths: '80, 160', alt: '', loading: 'lazy' }}{%- else -%}<span class="nb-ph"></span>{%- endif -%}</span>
+              <div>
+                {%- if block.settings.benefit != blank -%}<p class="nb-ingr__benefit">{{ block.settings.benefit }}</p>{%- endif -%}
+                {%- if block.settings.names != blank -%}<p class="nb-ingr__names">{{ block.settings.names }}</p>{%- endif -%}
+              </div>
+            </div>
+            {%- if block.settings.text != blank -%}<p class="nb-ingr__text">{{ block.settings.text }}</p>{%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.full_list != blank -%}
+      <div class="nb-center">
+        <button type="button" class="nb-ingr__more" data-modal-open="ingredients-modal">{{ section.settings.link_label }} <span aria-hidden="true">&rsaquo;</span></button>
+      </div>
+    {%- endif -%}
+  </div>
+  <svg class="nb-ingr__wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C220 -8 420 -8 640 18s420 30 800 -2V60H0z" fill="var(--page-bg, var(--ivory))"/></svg>
+</section>
+
+{%- if section.settings.full_list != blank -%}
+<div class="nb-modal nb-modal--text" id="ingredients-modal" data-modal hidden role="dialog" aria-modal="true" aria-label="{{ section.settings.link_label }}">
+  <button type="button" class="nb-modal__close" data-modal-close aria-label="{{ 'general.close' | t }}">{% render 'icon', name: 'close', size: 24 %}</button>
+  <div class="nb-modal__body"><p>{{ section.settings.full_list }}</p></div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Ingredient benefits",
+  "settings": [
+    { "type": "range", "id": "pad_top", "label": "Top padding (px)", "min": 0, "max": 160, "step": 2, "default": 56 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding (px)", "min": 0, "max": 200, "step": 2, "default": 100 },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How do the ingredients work?" },
+    { "type": "text", "id": "link_label", "label": "Full-list link label", "default": "VIEW THE FULL INGREDIENTS LIST" },
+    { "type": "textarea", "id": "full_list", "label": "Full ingredients list (INCI)", "info": "Link is hidden until this is filled with your real, label-accurate ingredients." },
+    { "type": "color", "id": "bg", "label": "Background override" }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Benefit row",
+      "limit": 6,
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "Ingredient icon (round)" },
+        { "type": "text", "id": "benefit", "label": "Benefit label (uppercase)", "info": "Reference: 2-5 words, e.g. 'FADES DARK SPOTS & HYPERPIGMENTATION'." },
+        { "type": "text", "id": "names", "label": "Key ingredients (script)", "info": "Reference: 2-3 ingredient names." },
+        { "type": "textarea", "id": "text", "label": "How it works", "info": "Reference: 1-2 sentences, ~25 words, ingredient → action → outcome." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Ingredient benefits" }]
+}
+{% endschema %}

@@ -1,0 +1,56 @@
+<aside class="nb-drawer nb-drawer--right" id="cart-drawer" data-drawer data-cart-drawer aria-hidden="true" aria-label="{{ 'general.cart' | t }}">
+  <div class="nb-drawer__head">
+    <h2 class="nb-drawer__title">{{ settings.cart_title }}</h2>
+    <button type="button" class="nb-header__btn" data-close aria-label="{{ 'general.close' | t }}">{% render 'icon', name: 'close' %}</button>
+  </div>
+
+  <div class="nb-drawer__body nb-cart">
+    {%- if cart.item_count == 0 -%}
+      <p class="nb-cart__empty">{{ settings.cart_empty }}</p>
+    {%- else -%}
+      <ul class="nb-cart__items" role="list">
+        {%- for item in cart.items -%}
+          <li class="nb-cart__item" data-line="{{ forloop.index }}">
+            <a class="nb-cart__img" href="{{ item.url }}">
+              {%- if item.image -%}{{ item.image | image_url: width: 180 | image_tag: widths: '90, 180', alt: item.image.alt, loading: 'lazy' }}{%- else -%}<span class="nb-ph"></span>{%- endif -%}
+            </a>
+            <div class="nb-cart__info">
+              <a class="nb-cart__name" href="{{ item.url }}">{{ item.product.title }}</a>
+              {%- unless item.product.has_only_default_variant -%}<p class="nb-cart__variant">{{ item.variant.title }}</p>{%- endunless -%}
+              {%- if item.selling_plan_allocation -%}<p class="nb-cart__variant">{{ item.selling_plan_allocation.selling_plan.name }}</p>{%- endif -%}
+              <div class="nb-cart__qty-row">
+                <div class="nb-qty">
+                  <button type="button" data-qty-change="{{ forloop.index }}" data-qty="{{ item.quantity | minus: 1 }}" aria-label="-">&minus;</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" data-qty-change="{{ forloop.index }}" data-qty="{{ item.quantity | plus: 1 }}" aria-label="+">+</button>
+                </div>
+                <button type="button" class="nb-cart__remove" data-qty-change="{{ forloop.index }}" data-qty="0">{{ 'cart.remove' | t }}</button>
+              </div>
+            </div>
+            <div class="nb-cart__price">
+              {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money }}</s>{%- endif -%}
+              <span>{{ item.final_line_price | money }}</span>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+
+  {%- if cart.item_count > 0 -%}
+  <div class="nb-drawer__foot">
+    <div class="nb-cart__subtotal"><span>{{ 'cart.subtotal' | t }}</span><strong>{{ cart.total_price | money }}</strong></div>
+    <a class="nb-btn nb-btn--block" href="/checkout">{{ settings.cart_checkout_label }}</a>
+    {%- if settings.cart_note != blank -%}<p class="nb-cart__note">{{ settings.cart_note }}</p>{%- endif -%}
+  </div>
+  {%- endif -%}
+</aside>
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": [
+    { "type": "paragraph", "content": "Drawer copy is edited under Theme settings > Cart drawer." }
+  ]
+}
+{% endschema %}
