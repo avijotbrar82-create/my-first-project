@@ -10,7 +10,7 @@
     </div>
     <h2 class="nb-guar__heading">{{ section.settings.heading }}</h2>
     {% render 'slot', value: section.settings.text, hint: 'Guarantee support line · reference: "Enjoy 60 nights of … with less than 0.3% asking for refunds" - only verified figures', tag: 'p', class: 'nb-guar__text' %}
-    <div class="nb-guar__art">{% render 'img', image: section.settings.illustration, ratio: '600/300', sizes: '(min-width: 990px) 600px, 90vw', widths: '600, 900, 1200', class: 'nb-guar__img' %}</div>
+    {%- if section.settings.illustration != blank -%}<div class="nb-guar__art">{% render 'img', image: section.settings.illustration, ratio: '600/300', sizes: '(min-width: 990px) 600px, 90vw', widths: '600, 900, 1200', class: "nb-guar__img" %}</div>{%- endif -%}
   </div>
 </section>
 

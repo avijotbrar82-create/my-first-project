@@ -144,8 +144,8 @@
       {%- endif -%}
 
       <div class="nb-pdp__intro rte">
-        {%- if section.settings.intro_bold != blank or section.settings.intro != blank -%}
-          <p>{%- if section.settings.intro_bold != blank -%}<strong>{{ section.settings.intro_bold }}</strong> {%- endif -%}{{ section.settings.intro }}</p>
+        {%- if section.settings.intro_bold != blank or section.settings.intro != blank or product.description != blank -%}
+          <p>{%- if section.settings.intro_bold != blank -%}<strong>{{ section.settings.intro_bold }}</strong>&nbsp;{%- endif -%}{%- if section.settings.intro != blank -%}{{ section.settings.intro }}{%- else -%}{{ product.description | strip_html | remove: 'Overview' | strip | split: '.' | first | append: '.' }}{%- endif -%}</p>
         {%- elsif request.design_mode -%}
           <p class="nb-hint">[Mechanism intro · reference: 3 short sentences, ~28 words, first sentence bold: 'Most products only work on the top layer of skin.' → problem starts deeper → our ingredient reaches the source]</p>
         {%- endif -%}
@@ -190,6 +190,7 @@
                     assign v_compare = true
                   endif
                   assign title = block.settings.title | default: v.title
+                  assign offer_img = block.settings.image | default: product.featured_image
                   assign save_text = block.settings.savings_text
                   if save_text == blank and v_compare
                     assign pct = v.compare_at_price | minus: v.price | times: 100.0 | divided_by: v.compare_at_price | round
@@ -206,7 +207,7 @@
                     data-compare="{{ v.compare_at_price | money }}"
                     data-has-compare="{{ v_compare }}"
                     data-available="{{ v.available }}">
-                  <span class="nb-offer__thumb">{% render 'img', image: block.settings.image, ratio: '1/1', sizes: '60px', widths: '60, 120' %}</span>
+                  <span class="nb-offer__thumb">{% render 'img', image: offer_img, ratio: '1/1', sizes: '60px', widths: '60, 120' %}</span>
                   <span class="nb-offer__body">
                     <span class="nb-offer__row">
                       <span class="nb-offer__title">{{ title }}</span>
@@ -297,7 +298,7 @@
                 <span class="nb-acc__icon">{% render 'icon', name: 'plus-circle', size: 20 %}</span>
               </button>
               <div class="nb-acc__panel" id="acc-{{ block.id }}" role="region">
-                <div class="nb-acc__inner rte">{{ block.settings.content }}</div>
+                <div class="nb-acc__inner rte">{%- if block.settings.use_description -%}{{ product.description | strip_html | newline_to_br }}{%- else -%}{{ block.settings.content }}{%- endif -%}</div>
               </div>
             </div>
             {%- elsif request.design_mode -%}
@@ -463,7 +464,8 @@
       "limit": 8,
       "settings": [
         { "type": "text", "id": "title", "label": "Title", "info": "Blank = row hidden on the storefront." },
-        { "type": "richtext", "id": "content", "label": "Content" }
+        { "type": "richtext", "id": "content", "label": "Content" },
+        { "type": "checkbox", "id": "use_description", "label": "Show the product description instead", "default": false }
       ]
     },
     {
