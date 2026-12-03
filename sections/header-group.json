@@ -3,7 +3,7 @@
   "type": "header",
   "sections": {
     "announcement-bar": { "type": "announcement-bar", "settings": {} },
-    "header": { "type": "header", "settings": {} }
+    "header": { "type": "header", "settings": { "logo": "shopify://shop_images/nurtured-bloom-logo.png", "logo_height": 64 } }
   },
   "order": ["announcement-bar", "header"]
 }
